@@ -8,6 +8,7 @@ class TradeService:
 
     def __init__(
         self,
+        filter_trdmarket: str = TrdMarket.HK,
         host: str = "127.0.0.1",
         port: int = 11111,
         security_firm: str | None = None,
@@ -15,6 +16,7 @@ class TradeService:
         """Initialize TradeService.
 
         Args:
+            filter_trdmarket: Market filter for the trade context (e.g. TrdMarket.US).
             host: Host address of OpenD gateway.
             port: Port number of OpenD gateway.
             security_firm: Securities firm identifier (e.g., 'FUTUSG' for Singapore,
@@ -23,6 +25,7 @@ class TradeService:
         self.host = host
         self.port = port
         self.security_firm = security_firm
+        self.filter_trdmarket = filter_trdmarket
         self.trade_ctx: OpenSecTradeContext | None = None
 
     def _convert_status_filter(
@@ -120,7 +123,7 @@ class TradeService:
     def connect(self) -> None:
         """Initialize connection to OpenD trade context."""
         # Build kwargs for OpenSecTradeContext
-        kwargs = {"host": self.host, "port": self.port}
+        kwargs = {"filter_trdmarket": self.filter_trdmarket, "host": self.host, "port": self.port}
 
         # Add security_firm if specified
         if self.security_firm:

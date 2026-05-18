@@ -6,6 +6,7 @@ from dataclasses import dataclass
 
 
 from mcp.server.fastmcp import FastMCP
+from moomoo import TrdMarket
 from moomoo.common import ft_logger
 from moomoo_mcp.services.base_service import MoomooService
 from moomoo_mcp.services.market_data_service import MarketDataService
@@ -84,7 +85,18 @@ async def app_lifespan(server: FastMCP) -> AsyncIterator[AppContext]:
     if security_firm:
         logger.info(f"Using security firm: {security_firm}")
 
-    trade_service = TradeService(host=opend_host, port=opend_port, security_firm=security_firm)
+    trade_market_filter = os.environ.get("MOOMOO_TRADE_MARKET", "HK")
+    if hasattr(TrdMarket, trade_market_filter):
+        filter_trdmarket = getattr(TrdMarket, trade_market_filter)
+        logger.info(f"Accessing trade market: {trade_market_filter}")
+        logger.info(f"Entering... {filter_trdmarket}")
+    else:
+        logger.warning(
+            f"Invalid MOOMOO_FILTER_TRDMARKET '{trade_market_filter}', defaulting to HK"
+        )
+        filter_trdmarket = TrdMarket.HK
+
+    trade_service = TradeService(filter_trdmarket=filter_trdmarket, host=opend_host, port=opend_port, security_firm=security_firm)
     trade_service.connect()
 
     # Auto-unlock trade if password is configured in environment
